@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealwise · Deal intelligence prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111113;--ink2:#3A3A42;--muted:#6E6E78;--faint:#9A9AA3;--line:#F0F0F3;
+  --ground:#EDEDF0;--card:#FFFFFF;--soft:#F1F1F4;--soft2:#F6F6F8;
+  --green:#5DBB7A;--coral:#EF6B5B;--violet:#8E86DC;--pink:#D9488F;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--ground);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.app{display:flex;min-height:100vh;min-width:1100px}
+
+/* Sidebar */
+.side{width:220px;flex-shrink:0;background:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 18px;background:none;border:0;text-align:left}
+.brand-mark{width:28px;height:28px;border-radius:9px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.brand-name{font-weight:600;font-size:16px}
+.sec{font-size:11px;letter-spacing:.07em;color:var(--muted);padding:12px 12px 6px}
+.navwrap{position:relative;display:flex;flex-direction:column;gap:2px}
+.nav-ind{position:absolute;left:0;right:0;height:40px;border-radius:12px;background:var(--soft);transition:transform .35s var(--ease),height .35s var(--ease);z-index:0}
+.nav{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:12px;border:0;background:none;font-size:14px;color:var(--ink2);text-align:left;transition:color .2s}
+.nav:hover{color:var(--ink)}
+.nav.active{color:var(--ink);font-weight:600}
+.nav svg{flex-shrink:0;opacity:.8}
+.badge{margin-left:auto;background:var(--ink);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;font-weight:500;transition:transform .3s var(--ease)}
+.live-dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--pink);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,72,143,.5)}70%{box-shadow:0 0 0 8px rgba(217,72,143,0)}100%{box-shadow:0 0 0 0 rgba(217,72,143,0)}}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;background:var(--soft2);border-radius:14px;padding:10px 12px;border:0;text-align:left;transition:background .2s}
+.me:hover{background:var(--soft)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#B9A9F2,#F3A7C8);flex-shrink:0}
+
+/* Main */
+main{flex:1;min-width:0;padding:28px 32px 120px;position:relative}
+.view{animation:viewIn .45s var(--ease) both}
+.view.out{animation:viewOut .18s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes viewOut{to{opacity:0;transform:translateY(-6px)}}
+.rise{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:20px}
+h1{margin:0;font-size:32px;font-weight:500;letter-spacing:-.03em;line-height:1.1}
+h1 .g{color:var(--faint)}
+.lbl{font-size:13px;color:var(--muted)}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.card{background:var(--card);border-radius:24px;padding:22px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.lift:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(17,17,19,.08)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Gradients */
+.gr{color:#fff;border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.g-pink{background:radial-gradient(circle at 15% 15%,#F07AB8 0%,transparent 55%),radial-gradient(circle at 90% 90%,#F59A7A 0%,transparent 60%),#D9488F}
+.g-green{background:radial-gradient(circle at 10% 20%,#F2B45E 0%,transparent 55%),radial-gradient(circle at 90% 85%,#4FAE6C 0%,transparent 60%),#79B862}
+.g-coral{background:radial-gradient(circle at 85% 10%,#F7B08F 0%,transparent 55%),radial-gradient(circle at 10% 95%,#E04E62 0%,transparent 60%),#E8695A}
+.g-violet{background:radial-gradient(circle at 15% 15%,#7465D0 0%,transparent 55%),radial-gradient(circle at 90% 90%,#A8CFF3 0%,transparent 60%),#857CD6}
+.g-frost{background:radial-gradient(circle at 15% 15%,#E7E4F7 0%,transparent 55%),radial-gradient(circle at 90% 90%,#D5E3F4 0%,transparent 60%),#E2E2EC;color:var(--ink)}
+.orb{width:36px;height:36px;border-radius:50%;flex-shrink:0}
+.o-green{background:radial-gradient(circle at 30% 30%,#B7E39A,#5DBB7A)}
+.o-coral{background:radial-gradient(circle at 30% 30%,#F8B4A5,#EF6B5B)}
+.o-violet{background:radial-gradient(circle at 30% 30%,#C3B6F5,#7F86E0)}
+.o-grey{background:radial-gradient(circle at 30% 30%,#E7E7EE,#B9B9C4)}
+.o-pink{background:radial-gradient(circle at 30% 30%,#F59AC4,#D9488F)}
+
+/* Chips & buttons */
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600;border:0;white-space:nowrap}
+.c-hot{background:#E6F5E4;color:#2F7A3E}.c-warm{background:#ECEBFB;color:#4E47B5}.c-cold{background:#F1F1F4;color:#55555E}.c-risk{background:#FDECE9;color:#B4402F}
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:500;font-size:14px;transition:transform .15s var(--ease),background .2s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.97)}
+.b-dark{background:var(--ink);color:#fff}.b-dark:hover{background:#2A2A30}
+.b-soft{background:var(--soft);color:var(--ink)}.b-soft:hover{background:#E6E6EA}
+.b-white{background:#fff;color:var(--ink)}.b-white:hover{background:#F4F4F6}
+.b-glass{background:rgba(255,255,255,.22);color:#fff}.b-glass:hover{background:rgba(255,255,255,.32)}
+.btn[disabled]{opacity:.45;cursor:default}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;position:relative}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 14px;font-size:14px;color:#55555E;position:relative;z-index:1;transition:color .25s}
+.seg button.on{color:#fff}
+.seg .thumb{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--ink);transition:left .35s var(--ease),width .35s var(--ease);z-index:0}
+.seg.white{background:#fff}
+
+/* Lists */
+.row{display:flex;align-items:center;gap:12px;padding:12px 10px;margin:0 -10px;border-radius:14px;border:0;background:none;width:calc(100% + 20px);text-align:left;transition:background .2s}
+.row:hover{background:var(--soft2)}
+.row.sel{background:var(--soft)}
+.row.done{opacity:.5}
+.row.done .rt{text-decoration:line-through}
+.divider{height:1px;background:var(--line)}
+
+/* Dots */
+.dots{display:flex;align-items:flex-end;gap:4px}
+.dcol{display:flex;flex-direction:column;gap:3px;justify-content:flex-end}
+.dot{width:6px;height:6px;border-radius:50%;display:block}
+.track{display:flex;justify-content:space-between}
+.track .dot{width:9px;height:9px;transition:transform .2s}
+.track .dot.hl{transform:scale(1.5)}
+
+/* Toast, drawer */
+#toast{position:fixed;left:calc(50% + 110px);bottom:96px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px;font-size:14px;display:flex;align-items:center;gap:10px;transition:all .35s var(--ease);z-index:60;pointer-events:none;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast .tick{width:18px;height:18px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}
+#scrim{position:fixed;inset:0;background:rgba(17,17,19,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+#scrim.show{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:12px;right:12px;bottom:12px;width:420px;background:#fff;border-radius:28px;padding:26px;transform:translateX(110%);transition:transform .45s var(--ease);z-index:50;display:flex;flex-direction:column;gap:14px;overflow:auto}
+#drawer.show{transform:none}
+.x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft)}
+.pop{position:absolute;z-index:30;background:#fff;border-radius:18px;padding:8px;box-shadow:0 18px 40px rgba(17,17,19,.16);min-width:200px;animation:rise .3s var(--ease) both}
+.pop button{display:flex;width:100%;border:0;background:none;padding:9px 12px;border-radius:10px;text-align:left;gap:8px;align-items:center}
+.pop button:hover{background:var(--soft2)}
+
+/* Ask bar */
+.askbar{position:fixed;left:calc(50% + 110px);bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px;box-shadow:0 12px 30px rgba(17,17,19,.14);z-index:20;transition:transform .4s var(--ease),opacity .3s}
+.askbar.hide{transform:translate(-50%,120px);opacity:0}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--soft);display:flex;align-items:center;justify-content:center;transition:background .2s}
+.iconbtn:hover{background:#E6E6EA}
+.iconbtn.on{background:var(--pink)}
+.ask-orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#F59AC4,#8B7FE0)}
+
+/* Misc */
+.pulse-in{animation:flash 1s var(--ease)}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(239,107,91,.7)}100%{box-shadow:0 0 0 18px rgba(239,107,91,0)}}
+.typing p{animation:rise .4s var(--ease) both}
+.progress{height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--ink);transition:width linear}
+.fact{display:flex;gap:10px}.fact i{width:7px;height:7px;margin-top:7px;border-radius:50%;flex-shrink:0}
+.evidence{max-height:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s;opacity:0}
+.evidence.open{max-height:260px;opacity:1}
+.tip{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 14px;font-size:13px;color:var(--ink2);margin-bottom:16px;animation:rise .5s var(--ease) both}
+.kbd{background:var(--soft);border-radius:6px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Main">
+    <button class="brand" data-nav="today" aria-label="Dealwise home">
+      <span class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-4M9 18V6M14 15V9M19 13v-2"/></svg></span>
+      <span class="brand-name">Dealwise</span>
+    </button>
+    <div class="navwrap" id="navwrap">
+      <span class="nav-ind" id="navInd"></span>
+      <span class="sec">MAIN</span>
+      <button class="nav" data-nav="today"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today <span class="badge" id="todayBadge">4</span></button>
+      <button class="nav" data-nav="pipeline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</button>
+      <button class="nav" data-nav="calls"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14v-4M9 18V6M14 15V9M19 13v-2"/></svg>Calls</button>
+      <span class="sec">DEAL AGENT</span>
+      <button class="nav" data-nav="live"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Live assist <span class="live-dot" aria-label="Call in progress"></span></button>
+      <button class="nav" data-nav="people"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.3 4.6 4"/></svg>Stakeholders</button>
+      <button class="nav" data-nav="cards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>Battlecards</button>
+    </div>
+    <button class="me" data-act="profile"><span class="avatar"></span><span><span style="display:block;font-size:13px;font-weight:600">Ananya Rao</span><span class="lbl" style="font-size:12px">Account Executive</span></span></button>
+  </nav>
+  <main id="main"><div id="view" class="view"></div></main>
+</div>
+
+<div class="askbar" id="askbar">
+  <button class="iconbtn" data-nav="pipeline" aria-label="All features"><svg width="16" height="16" viewBox="0 0 24 24" fill="#111113" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></button>
+  <button class="btn b-dark" data-act="ask" style="padding:11px 20px 11px 12px"><span class="ask-orb"></span><span id="askLabel">Ask Dealwise</span></button>
+  <button class="iconbtn" id="micBtn" data-act="mic" aria-label="Voice question"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+</div>
+<div id="scrim" data-act="close"></div>
+<aside id="drawer" aria-label="Panel" role="dialog"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Data ---------- */
+const DEALS = {
+  kavera:{co:'Kavera Logistics',label:'At risk',value:'₹18.4L',who:'Priya',next:'Send Priya the cost comparison',due:'due Fri',best:'email',why:'Priya is cooling and your promise is due Friday.',
+    drafts:{
+      email:{subject:'Cost comparison for 220 users, as promised',
+        Formal:['Hi Priya,','Thanks for raising Brightline\'s price on our call. For 220 users their real tier is ₹2,900; ours is ₹3,200 with audit logs included, which Rahul\'s team needs.','The side-by-side is attached. Happy to walk finance through it before March.','Best, Ananya'],
+        Friendly:['Hi Priya,','As promised, here\'s the side-by-side! At 220 users Brightline lands at ₹2,900 before add-ons; we\'re ₹3,200 with audit logs built in.','Want me to join a quick call with finance this week?','Cheers, Ananya'],
+        Hinglish:['Hi Priya,','Jaisa promise kiya tha, comparison attached hai. 220 users pe Brightline ₹2,900 hai, add-ons alag. Hum ₹3,200 pe audit logs ke saath hain.','Finance ke saath 15 min ka call kar lein is week?','Thanks, Ananya']},
+      whatsapp:{Formal:['Hi Priya, sharing the 220-user cost comparison we discussed. Audit logs are included in our ₹3,200. Happy to walk finance through it.'],Friendly:['Hi Priya! Comparison attached 📎 Short version: we\'re ₹3,200 with audit logs included. Quick call with finance this week?'],Hinglish:['Hi Priya, comparison bhej diya hai. ₹3,200 mein audit logs included hain. Finance ke saath ek quick call karein?']},
+      call:['Open with the comparison: ₹3,200 vs their real ₹2,900 + add-ons','Ask: "Who else in finance should see this?"','Close on a date before March']}},
+  sutra:{co:'Sutra Pharma',label:'Hot',value:'₹9.2L',who:'Dr. Iyer',next:'Share the contract they asked for',due:'today',best:'whatsapp',why:'They asked for the contract on WhatsApp two hours ago.',
+    drafts:{
+      email:{subject:'Contract for Sutra Pharma',Formal:['Dear Dr. Iyer,','Please find the contract attached, as requested. I\'ve highlighted the onboarding timeline on page 3.','Could we book 20 minutes this week to sign?','Best, Ananya'],Friendly:['Hi Dr. Iyer,','Here\'s the contract! Page 3 has the onboarding plan.','Shall we lock a signing call this week?','Cheers, Ananya'],Hinglish:['Hi Dr. Iyer,','Contract attached hai. Page 3 pe onboarding timeline hai.','Is week signing call fix karein?','Thanks, Ananya']},
+      whatsapp:{Formal:['Dr. Iyer, sharing the contract you asked for. Onboarding plan is on page 3. Could we schedule signing this week?'],Friendly:['Hi Dr. Iyer! Contract attached 📄 Onboarding plan on page 3. Signing call this week?'],Hinglish:['Dr. Iyer, contract bhej diya. Page 3 pe onboarding plan hai. Is week sign kar lein?']},
+      call:['Confirm they received the contract','Walk through onboarding timeline','Book the signing date']}},
+  nimbus:{co:'Nimbus Retail',label:'Warm',value:'₹6.5L',who:'Karan',next:'Ask for an intro to the Head of Ops',due:'this week',best:'email',why:'The demo went well, but no decision-maker is involved yet.',
+    drafts:{
+      email:{subject:'Next step after the demo',Formal:['Hi Karan,','Thanks again for the demo time. To scope the rollout properly, could you introduce me to your Head of Ops?','A 20-minute call would be enough.','Best, Ananya'],Friendly:['Hi Karan,','Loved the demo chat! Could you loop in your Head of Ops so we can plan the rollout together?','Best, Ananya'],Hinglish:['Hi Karan,','Demo ke liye thanks! Rollout plan karne ke liye kya aap Head of Ops se intro karwa denge?','Thanks, Ananya']},
+      whatsapp:{Formal:['Hi Karan, thanks for the demo. Could you introduce me to your Head of Ops to scope the rollout?'],Friendly:['Hey Karan! Great demo 🙌 Mind looping in your Head of Ops?'],Hinglish:['Karan, demo ke liye thanks! Head of Ops se ek intro karwa doge?']},
+      call:['Recap what Karan liked in the demo','Ask who owns the rollout decision','Request the intro']}},
+  orbit:{co:'Orbit Foods',label:'Warm',value:'₹4.1L',who:'Meera',next:'Send the revised quote you promised',due:'overdue',best:'whatsapp',why:'You promised a revised quote on Thursday.',
+    drafts:{
+      email:{subject:'Revised quote for Orbit Foods',Formal:['Hi Meera,','Apologies for the delay. Please find the revised quote attached, with the 3-site pricing we discussed.','Happy to answer any questions.','Best, Ananya'],Friendly:['Hi Meera,','Sorry this took a bit longer! Revised quote attached with 3-site pricing.','Best, Ananya'],Hinglish:['Hi Meera,','Thoda late ho gaya, sorry! Revised quote attached hai, 3 sites ke pricing ke saath.','Thanks, Ananya']},
+      whatsapp:{Formal:['Hi Meera, apologies for the delay. Sharing the revised quote with 3-site pricing.'],Friendly:['Hi Meera! Revised quote attached, sorry for the wait 🙏'],Hinglish:['Meera, revised quote bhej diya, delay ke liye sorry!']},
+      call:['Apologise for the delay','Walk through 3-site pricing','Agree on the next decision date']}}
+};
+const CHIP = {'Hot':'c-hot','Warm':'c-warm','Cold':'c-cold','At risk':'c-risk'};
+const ORB = {'Hot':'o-green','Warm':'o-violet','Cold':'o-grey','At risk':'o-coral'};
+const COLD = [{co:'Zenith Infra',why:'"No budget till next FY"',back:'Revisit Apr'},{co:'Peak Textiles',why:'Chose an in-house tool',back:'Revisit Jun'}];
+const MOMENTS = [
+  {t:'12:58',who:'Rahul',title:'Security review passed',quote:'"Toh ho gaya, the team liked the audit logs."',kind:'good'},
+  {t:'13:40',who:'Priya',title:'Price objection',quote:'"Brightline quoted ₹1,800 per user. Yours is almost double."',kind:'heat',bc:'talk'},
+  {t:'14:28',who:'Priya',title:'Deadline given',quote:'"I need this approved before March."',kind:'soft'},
+  {t:'15:10',who:'Rahul',title:'Feature question',quote:'"Are audit logs really included on every plan?"',kind:'info',bc:'facts'},
+  {t:'15:52',who:'Priya',title:'Competitor comparison',quote:'"Brightline also has role-based access."',kind:'heat',bc:'compare'},
+  {t:'16:30',who:'Priya',title:'Price match ask',quote:'"Can you match ₹2,900?"',kind:'heat',bc:'price'},
+  {t:'17:05',who:'Priya',title:'Discount ask',quote:'"What discount can you give if we sign this month?"',kind:'soft',bc:'discount'}
+];
+const KIND = {good:['o-green','Went well','c-hot'],heat:['o-coral','Heated','c-risk'],soft:['o-violet','Softening','c-warm'],info:['o-violet','Question','c-warm']};
+const TALK = [
+  {say:'"Fair point. Can I show you what the price gap actually covers for 220 users?"',ask:'"What matters most: the base price, or not paying for add-ons later?"'},
+  {say:'"At 220 users their comparable tier is ₹2,900, before audit logs. We\'re ₹3,200 all-in."',ask:'"Would a side-by-side for finance help?"'}
+];
+const PEOPLE = [
+  {id:'rahul',name:'Rahul Mehta',role:'Champion · IT Head',label:'Hot',trend:'Warming over 6 conversations',g:'g-green',cols:[1,1,2,2,2,3,3,3,4,4,4,5,5,5,6,6],dc:'#5DBB7A',quote:'"Audit logs included? That saves us a separate tool."',src:'Call · 3 Dec',next:'Ask him to bring the cost sheet to Priya',cta:'Draft WhatsApp',ch:'whatsapp',ev:['Positive in 5 of 6 conversations','Asked about rollout timelines twice','Replies to WhatsApp within 2 hours']},
+  {id:'priya',name:'Priya Nair',role:'Decision-maker · CFO',label:'At risk',trend:'Cooling for 2 conversations',g:'g-coral',cols:[5,5,5,6,5,5,4,4,4,3,3,2,2,2,1,1],dc:'#EF6B5B',quote:'"Let me check budget with finance. Abhi pakka nahi bol sakti."',src:'Meet · 5 Dec',next:'Send the 220-user cost comparison',cta:'Draft email',ch:'email',ev:['Negative tone in last 2 calls (price)','Mentioned a competitor 3 times','Gave a deadline: before March']},
+  {id:'vikram',name:'Vikram Kapoor',role:'End user · Ops Manager',label:'Cold',trend:'Quiet since the demo',g:'g-frost',cols:[2,2,2,2,1,2,1,1,1,1,1,1,1,1,1,1],dc:'#B9B9C4',quote:'No reply to 2 emails since the demo.',src:'Email · 28 Nov',next:'Low priority: share the 2-min ops video',cta:'Snooze 7 days',ch:null,ev:['Spoke 6% of the demo call','No replies since 28 Nov','Not involved in pricing talks']}
+];
+const ASK = {
+  live:[['Why is Priya warming up?','She asked you to continue right after the price objection and named a deadline ("before March"). Both are buying signals.'],['What did they object to?','Price, twice: Brightline at ₹1,800 and a request to match ₹2,900. Audit logs are your strongest counter.'],['What should I say next?','Confirm the March deadline, then offer a finance walkthrough of the cost comparison.']],
+  default:[['Which deal needs me most?','Kavera Logistics. Priya (CFO) cooled over two calls and your cost comparison is due Friday.'],['Why is Kavera at risk?','The decision-maker raised price twice and hasn\'t confirmed budget. Rahul (champion) is still hot.'],['What did I promise this week?','A cost comparison to Priya (Fri) and a revised quote to Orbit Foods (overdue).']]
+};
+
+/* ---------- State ---------- */
+const S = {view:'today',filter:'All',sel:'kavera',ch:{},tone:'Formal',done:{},cold:COLD.slice(),
+  live:{secs:872,step:3,paused:false,tab:'talk',line:0,used:false},
+  call:{tab:'Summary',crm:false,saved:false,hl:null,playing:null},
+  labels:{rahul:'Hot',priya:'At risk',vikram:'Cold'},open:{},snoozed:{},
+  bcFilter:'All',bcLine:0,approval:false,promises:{p1:false,p2:false,p3:false},tipSeen:false};
+
+/* ---------- Helpers ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip = l=>`<span class="chip ${CHIP[l]}">${l}</span>`;
+const dotsCols = (hs,colorFn,size=6)=>`<div class="dots">${hs.map((n,i)=>`<div class="dcol">${Array.from({length:n},()=>`<span class="dot" style="width:${size}px;height:${size}px;background:${colorFn(i)}"></span>`).join('')}</div>`).join('')}</div>`;
+const fmt = s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+let toastT;
+function toast(msg){const t=$('#toast');t.innerHTML=`<span class="tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg></span>${esc(msg)}`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+const SEGLBL={email:'Email',whatsapp:'WhatsApp',call:'Call'};
+function segHTML(name,opts,cur,cls=''){return `<div class="seg ${cls}" role="tablist" data-seg="${name}">${opts.map(o=>`<button role="tab" aria-selected="${o===cur}" class="${o===cur?'on':''}" data-segval="${o}">${SEGLBL[o]||o}</button>`).join('')}<span class="thumb"></span></div>`}
+function placeThumbs(){document.querySelectorAll('.seg').forEach(seg=>{const on=seg.querySelector('button.on');const th=seg.querySelector('.thumb');if(on&&th){th.style.left=on.offsetLeft+'px';th.style.width=on.offsetWidth+'px'}})}
+function moveNav(){const a=document.querySelector(`.nav[data-nav="${S.view}"]`);const ind=$('#navInd');if(a){ind.style.transform=`translateY(${a.offsetTop}px)`;ind.style.opacity=1}document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===S.view))}
+
+/* ---------- Views ---------- */
+function vToday(){
+  const list = Object.entries(DEALS).filter(([id,d])=>S.filter==='All'||d.label===S.filter);
+  const need = Object.keys(DEALS).filter(id=>!S.done[id]).length;
+  const d = DEALS[S.sel]; const ch = S.ch[S.sel]||d.best;
+  const dr = d.drafts;
+  let body='';
+  if(ch==='call') body=`<div class="cap lbl" style="margin-bottom:4px">Call plan</div>${dr.call.map((p,i)=>`<div class="fact rise" style="--i:${i}"><i style="background:var(--violet)"></i><span>${esc(p)}</span></div>`).join('')}`;
+  else if(ch==='email') body=`<div class="lbl">Subject: <span style="color:var(--ink)">${esc(dr.email.subject)}</span></div>${dr.email[S.tone].map((p,i)=>`<p class="rise" style="--i:${i};margin:0">${esc(p)}</p>`).join('')}`;
+  else body=`<div style="align-self:flex-end;max-width:85%;background:#DCF3D9;border-radius:16px 16px 4px 16px;padding:12px 14px" class="rise">${esc(dr.whatsapp[S.tone][0])}</div>`;
+  return `
+  ${S.tipSeen?'':`<div class="tip"><span class="orb o-pink" style="width:22px;height:22px"></span>Tip: click any deal to load its next action. Everything on this prototype is clickable.<button class="btn b-soft" data-act="tipok" style="margin-left:auto;padding:6px 14px">Got it</button></div>`}
+  <div class="grid" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start">
+    <div class="grid">
+      <div class="hd" style="margin:0"><div><h1>Good morning, Ananya</h1><div class="lbl" style="margin-top:4px">Monday, 7 Dec · here's what needs you today</div></div></div>
+      <div class="grid g3">
+        <button class="card lift rise" style="--i:0;text-align:left;border:0;padding:16px 18px" data-nav="pipeline"><div class="lbl">In play</div><div style="font-size:28px;letter-spacing:-.03em">₹38.2L</div></button>
+        <button class="card lift rise" style="--i:1;text-align:left;border:0;padding:16px 18px" data-act="filter" data-v="At risk"><div class="lbl">Need you today</div><div style="font-size:28px;letter-spacing:-.03em">${need} <span style="font-size:14px;color:#B4402F">1 at risk</span></div></button>
+        <button class="card lift rise" style="--i:2;text-align:left;border:0;padding:16px 18px" data-act="cold"><div class="lbl">Moved to cold</div><div style="font-size:28px;letter-spacing:-.03em">${S.cold.length} <span style="font-size:14px;color:var(--muted)">this week</span></div></button>
+      </div>
+      <section class="card rise" style="--i:3" aria-label="Today's moves">
+        ${segHTML('filter',['All','At risk','Hot','Warm'],S.filter)}
+        <div style="margin-top:10px">
+        ${list.length?list.map(([id,x],i)=>`
+          <button class="row rise ${S.sel===id?'sel':''} ${S.done[id]?'done':''}" style="--i:${i}" data-act="pick" data-id="${id}">
+            <span class="orb ${ORB[x.label]}"></span>
+            <span style="flex:1;min-width:0"><span style="display:flex;gap:8px;align-items:center"><span class="rt" style="font-weight:500">${x.co}</span>${chip(x.label)}${S.done[id]?'<span class="chip c-cold">Done</span>':''}</span><span class="lbl rt">${x.next} · ${x.due}</span></span>
+            <span style="font-size:14px;color:#55555E">${x.value}</span>
+          </button>`).join(''):`<p class="lbl" style="padding:14px 0">No deals in this filter.</p>`}
+        </div>
+      </section>
+    </div>
+    <div class="grid">
+      <section class="gr g-pink rise" style="--i:1">
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:50%;background:#fff"></span></span><span style="font-weight:500">Deal agent</span></div>
+        <p style="margin:12px 0 14px;font-size:20px;line-height:1.3;font-weight:500">${esc(d.co.split(' ')[0])} first. <span style="opacity:.82">${esc(d.why)}</span></p>
+        <button class="btn b-white" data-act="explain">Why this deal?</button>
+      </section>
+      <section class="card rise" style="--i:2;display:flex;flex-direction:column;gap:14px" aria-label="Next action" id="composer">
+        <div><span class="lbl">Next action · ${d.co}</span><div style="font-size:22px;font-weight:500;letter-spacing:-.02em">${esc(d.next)}</div></div>
+        ${segHTML('channel',['email','whatsapp','call'].map(c=>c),ch)}
+        <div style="background:var(--soft2);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:14px;min-height:170px" class="typing" id="draftBox">${body}</div>
+        ${ch!=='call'?`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${['Formal','Friendly','Hinglish'].map(t=>`<button class="btn ${S.tone===t?'b-dark':'b-soft'}" style="padding:5px 13px;font-size:13px" data-act="tone" data-v="${t}" aria-pressed="${S.tone===t}">${t}</button>`).join('')}<span class="lbl" style="margin-left:auto">${d.best===ch?'Best channel for '+d.who:'Usually replies slower here'}</span></div>`:''}
+        <div style="display:flex;gap:8px">
+          <button class="btn b-dark" style="flex:1" data-act="send" ${S.done[S.sel]?'disabled':''}>${S.done[S.sel]?'Sent ✓':ch==='call'?'Call '+d.who:'Send '+(ch==='email'?'email':'WhatsApp')}</button>
+          <button class="btn b-soft" data-act="edit">Edit</button>
+          <button class="btn b-soft" data-act="snoozeDeal">Snooze</button>
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+function vLive(){
+  const L=S.live; const shown=MOMENTS.slice(0,L.step);
+  const priyaLbl = L.step>=3?(L.step>=6?'Warm':'Warm ↑'):'At risk';
+  const mood=[5,6,5,6,7,6,5,4,3,1,1,2,2,3,3,4,4,5,5,6,6,6,7,7].slice(0,12+L.step*2);
+  return `
+  <div class="hd"><div><h1><span class="g">Live call ·</span> Kavera Logistics</h1><div class="lbl" style="margin-top:4px">Fleet CRM pilot · ₹18.4L · Google Meet</div></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="chip" style="background:#fff;padding:9px 14px;font-size:14px;font-weight:500"><span class="dot" style="background:${L.paused?'#B9B9C4':'#EF6B5B'};${L.paused?'':'animation:pulse 1.6s infinite'}"></span><span id="clock">${L.paused?'Paused':'Recording'} ${fmt(L.secs)}</span></span>
+      <button class="btn b-white" data-act="pause">${L.paused?'Resume capture':'Pause capture'}</button>
+      <button class="btn b-dark" data-act="endcall">End call</button>
+    </div></div>
+  <div class="grid g3" style="margin-bottom:16px">
+    <section class="gr g-pink rise" style="--i:0;min-height:210px;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center"><span style="width:12px;height:12px;border-radius:50%;background:#fff"></span></span><span><span style="display:block;font-weight:500">Deal agent</span><span style="font-size:13px;opacity:.85">${L.paused?'Paused':'Listening now'}</span></span></div>
+      <p style="margin:auto 0 0;font-size:21px;line-height:1.25;font-weight:500">${L.step>=6?'Priya is negotiating. <span style="opacity:.75">That\'s a buying signal.</span>':'Priya is warming up. <span style="opacity:.75">She just gave you a deadline.</span>'}</p>
+    </section>
+    <section class="card rise" style="--i:1;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between"><span style="font-weight:500">Live labels</span><button class="btn b-soft" style="padding:4px 12px;font-size:12px" data-nav="people">Open</button></div>
+      <button class="row" data-nav="people"><span class="orb o-green"></span><span style="flex:1"><span style="display:block;font-weight:500">Rahul Mehta</span><span class="lbl">IT Head · champion</span></span>${chip('Hot')}</button>
+      <button class="row" data-nav="people"><span class="orb o-violet"></span><span style="flex:1"><span style="display:block;font-weight:500">Priya Nair</span><span class="lbl">CFO · decision-maker</span></span><span class="chip ${priyaLbl==='At risk'?'c-risk':'c-warm'}">${priyaLbl}</span></button>
+    </section>
+    <section class="card rise" style="--i:2;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between"><span class="lbl">Call mood</span><span class="lbl">live</span></div>
+      <div style="font-size:30px;letter-spacing:-.03em">${L.step>=3?'Recovering':'Tense'} <span style="font-size:15px;color:${L.step>=3?'#2F7A3E':'#B4402F'}">${L.step>=3?'+18%':'−12%'}</span></div>
+      <div style="margin-top:auto;height:70px;display:flex;align-items:flex-end">${dotsCols(mood,i=>i>=8&&i<=12?'#EF6B5B':(i>16?'#5DBB7A':'#C9C7E8'))}</div>
+    </section>
+  </div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start">
+    <section class="card rise" style="--i:3">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:500">Key moments</span><span class="lbl">Hindi + English · tap a moment for its card</span></div>
+      <div id="moments">${shown.slice().reverse().map((m,i)=>{const k=KIND[m.kind];return `<button class="row ${i===0?'rise':''}" data-act="moment" data-bc="${m.bc||''}"><span class="orb ${k[0]}"></span><span style="flex:1;min-width:0"><span style="display:flex;gap:8px;align-items:center"><span style="font-weight:500">${m.title}</span><span class="chip ${k[2]}">${k[1]}</span>${m.bc?'<span class="chip c-cold">card</span>':''}</span><span class="lbl">${esc(m.quote)} · ${m.who}</span></span><span class="lbl">${m.t}</span></button>`}).join('')}</div>
+      ${L.step<MOMENTS.length?`<button class="btn b-soft" style="margin-top:8px;width:100%" data-act="nextmoment">${L.paused?'Capture paused':'Listening… (skip ahead)'}</button>`:`<p class="lbl" style="margin:8px 0 0">All key moments captured.</p>`}
+    </section>
+    <div id="bcSlot">${bcCard(L.tab,true)}</div>
+  </div>`;
+}
+
+function bcCard(tab,live){
+  const tabs=['talk','facts','compare','price','discount'];
+  const names={talk:'Talk track',facts:'Facts',compare:'Compare',price:'Price',discount:'Discount'};
+  const head = live?`<div class="seg white" data-seg="bctab" style="margin-bottom:10px">${tabs.map(t=>`<button class="${t===tab?'on':''}" data-segval="${t}" style="padding:7px 6px;font-size:13px">${names[t]}</button>`).join('')}<span class="thumb"></span></div>`:'';
+  const line=TALK[S.bcLine%TALK.length];
+  let c='';
+  if(tab==='talk') c=`<section class="gr g-pink" id="bc" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">Talk track · "it's cheaper elsewhere"</span><span style="background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px">${S.bcLine%TALK.length+1} of ${TALK.length}</span></div>
+    <div style="background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px" class="rise"><div class="cap lbl">Say this</div><div style="font-size:16px">${esc(line.say)}</div></div>
+    <div style="background:rgba(255,255,255,.18);border-radius:16px;padding:12px 16px"><div class="cap" style="opacity:.9">Then ask</div>${esc(line.ask)}</div>
+    <div style="display:flex;gap:8px"><button class="btn b-white" style="flex:1" data-act="use">${S.live.used?'Used ✓':'Use this'}</button><button class="btn b-glass" data-act="nextline">Next line</button></div></section>`;
+  if(tab==='facts') c=`<section class="card" id="bc" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;gap:10px;align-items:center"><span class="orb o-violet"></span><span><span style="display:block;font-weight:500">Audit logs</span><span class="lbl">Product fact</span></span></div>
+    <div style="font-size:22px;font-weight:500;letter-spacing:-.02em">Included on every plan. No add-on.</div>
+    <div class="fact"><i style="background:var(--violet)"></i>12-month history, exportable for compliance</div>
+    <div class="fact"><i style="background:var(--violet)"></i>Role-based access for IT and finance</div>
+    <div class="fact"><i style="background:var(--violet)"></i>Proof: [customer case study link]</div>
+    <div style="display:flex;gap:8px"><button class="btn b-dark" style="flex:1" data-act="share">Share in chat</button><button class="btn b-soft" data-act="opendoc">Open doc</button></div></section>`;
+  if(tab==='compare') c=`<section class="card" id="bc" style="padding:0;overflow:hidden">
+    <div class="gr g-coral" style="border-radius:0"><div style="font-size:13px;opacity:.95">You vs Brightline · at 220 users</div><div style="font-size:22px;font-weight:500">You win on total cost</div></div>
+    <div style="padding:6px 22px 20px">${[['','Us','Brightline'],['Price / user','₹3,200','₹2,900'],['Audit logs','Included','+₹400'],['Role access','Included','Included'],['User cap','None','150 on base'],['Real total','₹3,200','₹3,300']].map((r,i)=>`<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:9px 0;${i?'border-top:1px solid var(--line);':''}font-size:14px;${i===5?'font-weight:600':''}"><span class="lbl">${r[0]}</span><span style="${r[1]==='Included'||r[1]==='None'?'color:#2F7A3E;font-weight:600':''}">${r[1]}</span><span>${r[2]}</span></div>`).join('')}
+    <div style="margin-top:6px;background:#FDECE9;color:#8F2F22;border-radius:12px;padding:10px 12px;font-size:13px"><b>Where they win:</b> lower base price. Don't deny it.</div></div></section>`;
+  if(tab==='price') c=`<section class="card" id="bc" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between"><span style="font-weight:500">Hold your price</span>${chip('Hot').replace('Hot','Strong position')}</div>
+    <div style="font-size:40px;letter-spacing:-.03em;line-height:1">₹3,200 <span style="font-size:14px;color:var(--muted)">/ user / month</span></div>
+    <div style="position:relative;padding-top:6px"><div class="track">${Array.from({length:30},(_,i)=>`<span class="dot" style="width:7px;height:7px;background:${i<19?'#5DBB7A':'#E4E4EA'}"></span>`).join('')}</div><span style="position:absolute;left:62%;top:0;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink);transform:translateX(-50%)"></span></div>
+    <div style="display:flex;justify-content:space-between" class="lbl"><span>Floor ₹2,950</span><span>List ₹3,400</span></div>
+    <p style="margin:0;font-size:14px;color:var(--ink2)">Rahul is a champion and the deadline is theirs. One price objection is not a reason to drop.</p>
+    <button class="btn b-dark" data-act="holdprice">Say: "₹3,200 is our best for 220 users"</button></section>`;
+  if(tab==='discount') c=`<section class="card" id="bc" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between"><span style="font-weight:500">Trade, don't give</span><span class="lbl">your limit 8%</span></div>
+    <div style="font-size:40px;letter-spacing:-.03em;line-height:1">Up to 6%</div>
+    <div style="display:flex;gap:4px"><span style="flex:6;height:10px;border-radius:5px;background:#5DBB7A"></span><span style="flex:2;height:10px;border-radius:5px;background:#C9E8C5"></span><span style="flex:4;height:10px;border-radius:5px;background:#FDECE9"></span></div>
+    <div style="display:flex;justify-content:space-between" class="lbl"><span>0%</span><span>8% · approval above</span><span>12%</span></div>
+    <div style="background:var(--soft2);border-radius:14px;padding:12px 14px;font-size:14px"><span class="cap lbl">Only if they</span><br>sign before 31 Jan, or commit to 2 years</div>
+    <button class="btn ${S.approval?'b-soft':'b-dark'}" data-act="approval" ${S.approval?'disabled':''}>${S.approval?'Approval requested ✓':'Request approval for more'}</button></section>`;
+  return head+c;
+}
+
+function vCalls(){
+  const C=S.call;
+  const G='#5DBB7A',N='#C9C7E8',R='#EF6B5B',E='#EBEBEF';
+  const mk=segs=>Array.from({length:48},(_,i)=>{const s=segs.find(([a,b])=>i>=a&&i<b);return s?s[2]:E});
+  const tracks=[['You',mk([[0,6,N],[13,18,N],[33,38,G],[38,41,N]])],['Rahul',mk([[6,11,G],[19,24,G],[44,48,G]])],['Priya',mk([[24,30,N],[30,33,R],[41,44,R]])]];
+  const hlRange={conv:[19,24],heat:[30,33],cold:[41,44]}[C.hl]||[-1,-1];
+  const moments=[['conv','Convincing','08:50','Rahul','"Audit logs included? That saves us a separate tool."','c-hot',15],['heat','Heated','13:40','Priya','"Brightline quoted ₹1,800 per user."','c-risk',20],['cold','Cold','17:40','Priya','"Let me check budget with finance. Abhi pakka nahi bol sakti."','c-cold',12]];
+  let content='';
+  if(C.tab==='Summary') content=`
+    <div class="grid g3" style="margin-bottom:16px">
+      <button class="gr g-violet lift rise" style="--i:0;border:0;text-align:left;min-height:150px;display:flex;flex-direction:column" data-nav="people"><span style="font-size:13px;opacity:.9">Label from this call</span><span style="margin-top:auto;font-size:40px;letter-spacing:-.03em">Warm</span><span style="font-size:14px;opacity:.9">Interested, needs nurturing →</span></button>
+      <button class="gr g-green lift rise" style="--i:1;border:0;text-align:left;min-height:150px;display:flex;flex-direction:column" data-act="hl" data-v="conv"><span style="font-size:13px">Went well</span><span style="margin-top:auto;font-size:22px;line-height:1.25;font-weight:500">Audit logs won Rahul over.</span></button>
+      <button class="gr g-coral lift rise" style="--i:2;border:0;text-align:left;min-height:150px;display:flex;flex-direction:column" data-act="hl" data-v="cold"><span style="font-size:13px">Look closer</span><span style="margin-top:auto;font-size:22px;line-height:1.25;font-weight:500">Priya hasn't confirmed budget.</span></button>
+    </div>
+    <section class="card rise" style="--i:3;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-weight:500">How each person felt</span><span class="lbl">Tap a moment to highlight it</span></div>
+      <div style="display:grid;grid-template-columns:80px 1fr;row-gap:12px;align-items:center">
+        <span></span><div style="position:relative;height:26px">${moments.map(m=>`<button class="chip ${m[5]}" style="position:absolute;left:${{conv:44,heat:67,cold:89}[m[0]]}%;transform:translateX(-50%);cursor:pointer;${C.hl===m[0]?'box-shadow:0 0 0 2px var(--ink)':''}" data-act="hl" data-v="${m[0]}">${m[1]} ${m[2]}</button>`).join('')}</div>
+        ${tracks.map(([n,ds])=>`<span style="font-size:14px;font-weight:500">${n}</span><div class="track">${ds.map((c,i)=>`<span class="dot ${i>=hlRange[0]&&i<hlRange[1]&&c!==E?'hl':''}" style="background:${c}"></span>`).join('')}</div>`).join('')}
+        <span></span><div style="display:flex;justify-content:space-between" class="lbl"><span>0 min</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+      </div>
+    </section>
+    <div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
+      <section class="card rise" style="--i:4;display:flex;flex-direction:column;gap:10px"><span style="font-weight:500">AI summary</span>
+        <div class="fact"><i style="background:var(--green)"></i>Security review passed; Rahul is championing the deal.</div>
+        <div class="fact"><i style="background:var(--coral)"></i>Priya compared you with Brightline at ₹1,800/user.</div>
+        <div class="fact"><i style="background:var(--violet)"></i>You promised a 220-user cost comparison by Friday.</div>
+        <button class="btn ${C.saved?'b-soft':'b-dark'}" style="align-self:flex-start;margin-top:4px" data-act="savesum" ${C.saved?'disabled':''}>${C.saved?'Saved to CRM ✓':'Save summary to CRM'}</button></section>
+      <section class="card rise" style="--i:5;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between"><span style="font-weight:500">Update the CRM</span><span class="lbl">${C.crm?'Updated':'2 changes'}</span></div>
+        <div style="display:flex;justify-content:space-between;background:var(--soft2);border-radius:14px;padding:10px 14px"><span class="lbl">Stage</span><span>${C.crm?'<b>Negotiation</b>':'Proposal → <b>Negotiation</b>'}</span></div>
+        <div style="display:flex;justify-content:space-between;background:var(--soft2);border-radius:14px;padding:10px 14px"><span class="lbl">Close date</span><span>${C.crm?'<b>before March</b>':'Jan → <b>before March</b>'}</span></div>
+        <button class="btn ${C.crm?'b-soft':'b-dark'}" style="margin-top:auto" data-act="crm" ${C.crm?'disabled':''}>${C.crm?'CRM updated ✓':'Accept both'}</button></section>
+    </div>`;
+  if(C.tab==='Transcript') content=`<section class="card rise"><div style="display:flex;gap:10px;margin-bottom:12px"><input id="q" placeholder="Search the transcript…" style="flex:1;border:0;background:var(--soft2);border-radius:999px;padding:11px 16px;font:inherit" aria-label="Search transcript"></div><div id="tx">${txRows('')}</div></section>`;
+  if(C.tab==='Clips') content=`<div class="grid g3">${moments.map((m,i)=>`<article class="card rise lift" style="--i:${i};display:flex;flex-direction:column;gap:10px"><span class="chip ${m[5]}" style="align-self:flex-start">${m[1]} · ${m[3]}</span><p style="margin:0">${esc(m[4])}</p><div class="progress"><span id="pg-${m[0]}" style="${C.playing===m[0]?`width:100%;transition-duration:${m[6]}s`:''}"></span></div><button class="btn ${C.playing===m[0]?'b-dark':'b-soft'}" style="align-self:flex-start" data-act="play" data-v="${m[0]}">${C.playing===m[0]?'■ Stop':'▶ Play 0:'+m[6]}</button></article>`).join('')}</div>`;
+  return `<div class="hd"><div><h1><span class="g">The call,</span> moment by moment.</h1><div class="lbl" style="margin-top:4px">Kavera Logistics · pilot pricing · 20 min · 5 Dec</div></div>${segHTML('calltab',['Summary','Transcript','Clips'],C.tab,'white')}</div>${content}`;
+}
+const TX=[['00:40','You','Thanks for making time, everyone.','c-cold','Neutral'],['03:10','Rahul','Security review toh ho gaya, the team liked the audit logs.','c-hot','Positive'],['08:50','Rahul','Audit logs included? That saves us a separate tool.','c-hot','Positive'],['13:40','Priya','Brightline quoted ₹1,800 per user. Yours is almost double.','c-risk','Negative'],['14:05','You','Fair point. Can I show what the gap covers for 220 users?','c-cold','Neutral'],['14:28','Priya','Okay, go on. But I need this approved before March.','c-warm','Softening'],['17:40','Priya','Let me check budget with finance. Abhi pakka nahi bol sakti.','c-risk','Negative'],['19:30','Rahul','Send the comparison, I\'ll push it internally.','c-hot','Positive']];
+function txRows(q){const r=TX.filter(t=>!q||(t[1]+t[2]).toLowerCase().includes(q.toLowerCase()));return r.length?r.map(t=>`<div style="display:flex;gap:14px;padding:10px 0;border-top:1px solid var(--line)"><span class="lbl" style="width:44px">${t[0]}</span><span style="width:60px;font-weight:500">${t[1]}</span><span style="flex:1">${esc(t[2])}</span><span class="chip ${t[3]}">${t[4]}</span></div>`).join(''):'<p class="lbl">No lines match.</p>'}
+
+function vPeople(){
+  return `<div class="hd"><div><h1><span class="g">Who's in,</span> who's drifting.</h1><div class="lbl" style="margin-top:4px">Kavera Logistics · from 6 calls, emails and WhatsApp chats</div></div>
+    <div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 6px 6px 16px"><span class="lbl">Deal health</span><span class="chip c-risk" style="padding:6px 14px;font-size:14px">Needs attention</span></div></div>
+  <div class="grid g3" style="align-items:start;margin-bottom:16px">${PEOPLE.map((p,i)=>{const lab=S.labels[p.id];const sn=S.snoozed[p.id];return `
+    <article class="card rise lift" style="--i:${i};padding:0;overflow:hidden;${sn?'opacity:.55':''}">
+      <div class="gr ${p.g}" style="border-radius:0;min-height:150px;display:flex;flex-direction:column;position:relative">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="opacity:.9">${p.role}</span><button class="chip" style="background:rgba(255,255,255,.92);color:var(--ink);cursor:pointer" data-act="relabel" data-id="${p.id}" aria-label="Change label">${lab} ▾</button></div>
+        <span style="margin-top:auto;font-size:26px;letter-spacing:-.02em;font-weight:500">${p.name}</span><span style="font-size:14px;opacity:.9">${p.trend}</span>
+      </div>
+      <div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px">
+        <div style="height:40px;display:flex;align-items:flex-end;justify-content:space-between">${dotsCols(p.cols,()=>p.dc)}</div>
+        <p style="margin:0">${esc(p.quote)}</p><span class="lbl">${p.src}</span>
+        <button class="btn b-soft" style="align-self:flex-start;padding:6px 14px;font-size:13px" data-act="why" data-id="${p.id}">${S.open[p.id]?'Hide evidence':'Why this label?'}</button>
+        <div class="evidence ${S.open[p.id]?'open':''}">${p.ev.map(e=>`<div class="fact" style="font-size:14px;padding:3px 0"><i style="background:${p.dc}"></i>${e}</div>`).join('')}</div>
+        <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px">
+          <span style="font-weight:500">${p.next}</span>
+          ${p.ch?`<button class="btn b-dark" data-act="draftfor" data-ch="${p.ch}">${p.cta}</button>`:`<button class="btn ${sn?'b-soft':'b-dark'}" data-act="snooze" data-id="${p.id}">${sn?'Snoozed · undo':'Snooze 7 days'}</button>`}
+        </div>
+      </div>
+    </article>`}).join('')}</div>
+  <section class="gr g-pink rise" style="--i:3;display:flex;align-items:center;gap:16px">
+    <span style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="width:12px;height:12px;border-radius:50%;background:#fff"></span></span>
+    <p style="margin:0;flex:1;font-size:17px;font-weight:500">Priya cooled after the price talk. <span style="opacity:.8">Want me to draft the cost comparison now?</span></p>
+    <button class="btn b-white" data-act="draftfor" data-ch="email">Draft it</button>
+  </section>`;
+}
+
+function vCards(){
+  const f=S.bcFilter; const map={'All':['talk','facts','compare','price','discount'],'Price':['talk','compare','price'],'Discount':['discount'],'Product':['facts'],'Competitor':['compare','talk']};
+  const triggers={talk:'"Brightline does this cheaper."',facts:'"Are audit logs really included?"',compare:'Buyer names a competitor',price:'"Can you match ₹2,900?"',discount:'"What discount can you give?"'};
+  const nums={talk:'01 Conversational',facts:'02 Informative',compare:'03 Competitive analysis',price:'04 Price suggestion',discount:'05 Discount suggestion'};
+  return `<div class="hd"><div><h1><span class="g">Battlecards,</span> ready when buyers push.</h1><div class="lbl" style="margin-top:4px">Each card appears live when the buyer says its trigger. Price always comes before discount.</div></div>${segHTML('bcf',Object.keys(map),f,'white')}</div>
+  <div class="grid g3" style="align-items:start">${map[f].map((t,i)=>`<div class="rise" style="--i:${i};display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;font-weight:600">${nums[t]}</span><span class="lbl" style="background:#fff;border-radius:999px;padding:6px 14px;align-self:flex-start">Buyer: ${triggers[t]}</span>${bcCard(t,false)}</div>`).join('')}</div>`;
+}
+
+function vPipeline(){
+  const ring=Array.from({length:36},(_,i)=>{const a=i/36*Math.PI*2-Math.PI/2;return `<span class="dot" style="position:absolute;left:${62+60*Math.cos(a)}px;top:${62+60*Math.sin(a)}px;background:rgba(255,255,255,${i<24?.95:.3})"></span>`}).join('');
+  const mood=[2,2,3,3,2,4,5,4,3,2,2,3,4,6,8,10,8,6,4,3,3,4,5,4,3,3,4,5,6,7,6,5,6,8];
+  const pr=[['p1','Send cost comparison','You → Priya · Kavera','Fri'],['p2','Confirm budget','Priya → you · Kavera','next wk'],['p3','Send revised quote','You → Orbit Foods','overdue']];
+  const fc=(i,orb,title,desc,go,vis,cls)=>`<button class="card lift rise" style="--i:${i};border:0;text-align:left;display:flex;gap:8px;padding:8px;height:280px" data-go="${go}"><span style="width:180px;flex-shrink:0;padding:14px 12px;display:flex;flex-direction:column"><span class="orb ${orb}"></span><span style="margin-top:auto;font-size:16px;font-weight:500">${title}</span><span class="lbl" style="font-size:12.5px;margin-top:4px">${desc}</span></span><span class="gr ${cls}" style="flex:1;border-radius:18px;padding:20px;display:flex;flex-direction:column;position:relative">${vis}</span></button>`;
+  return `<div class="hd"><div><h1><span class="g">Built around</span> the pipeline essentials.</h1><div class="lbl" style="margin-top:4px">Pipeline: ₹38.2L across 23 deals. Tap a card to open it.</div></div></div>
+  <div class="grid g2">
+    ${fc(0,'o-violet','One deal timeline','Every call, meeting, email and WhatsApp chat in one place.','calls:Transcript',`<span style="margin:auto;width:85%;border-radius:16px;padding:16px;background:radial-gradient(circle at 20% 20%,#8A6FD0 0%,transparent 60%),#4E3A8F;color:#fff;display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;opacity:.85">Kavera Logistics</span><span style="font-size:28px;letter-spacing:-.03em">14 <span style="font-size:12px">touches in 3 weeks</span></span><span style="display:flex;gap:6px;flex-wrap:wrap">${['Meet 4','Calls 3','Email 4','WhatsApp 3'].map(x=>`<span style="background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:11px">${x}</span>`).join('')}</span></span>`,'g-frost')}
+    ${fc(1,'o-violet','Deal momentum','How far the deal has moved, and what could move it next.','people',`<span class="cap" style="opacity:.9">Momentum</span><span style="position:absolute;right:26px;top:26px;width:130px;height:130px">${ring}</span><span style="margin-top:auto;font-size:44px;letter-spacing:-.04em;line-height:1">67% <span style="font-size:14px;letter-spacing:0">there</span></span><span style="font-size:12px;opacity:.9">Next: Priya's budget sign-off</span>`,'g-violet')}
+    ${fc(2,'o-pink','Call mood','How the buyer\'s mood moved across every call.','calls:Summary',`<span class="cap" style="opacity:.9">Call mood</span><span style="font-size:40px;letter-spacing:-.04em">+18% <span style="font-size:12px;letter-spacing:0">across 12 calls</span></span><span style="margin-top:auto;height:100px;display:flex;align-items:flex-end;justify-content:space-between">${dotsCols(mood,()=>'rgba(255,255,255,.9)',5)}</span>`,'g-pink')}
+    ${fc(3,'o-green','Deal watchdog','Cooling buyers and slipping deals, flagged right away.','today:At risk',`<span class="cap" style="opacity:.95">Watching 23 deals</span><span style="font-size:26px;font-weight:500">3 flags today</span><span style="margin-top:auto">${[['Priya is cooling','Kavera · 2 calls in a row'],['No reply in 5 days','Nimbus Retail · after demo'],['Stage looks wrong','Orbit · Negotiation, no price talk']].map(r=>`<span style="display:flex;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.3);font-size:13px"><span style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3)"></span><span>${r[0]}<span style="display:block;font-size:11px;opacity:.88">${r[1]}</span></span></span>`).join('')}</span>`,'g-green')}
+    ${fc(4,'o-coral','Promises','What you and the buyer said you\'d do, and when.','promises',`<span style="font-size:24px;font-weight:500">${3-Object.values(S.promises).filter(Boolean).length} promises open</span><span style="font-size:12px;opacity:.9">tap to tick them off</span><span style="margin-top:auto">${pr.map(r=>`<span style="display:flex;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.3);font-size:13px;${S.promises[r[0]]?'opacity:.55;text-decoration:line-through':''}"><span style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3)"></span><span style="flex:1">${r[1]}<span style="display:block;font-size:11px;opacity:.88">${r[2]}</span></span><span style="font-size:11px">${r[3]}</span></span>`).join('')}</span>`,'g-coral')}
+    ${fc(5,'o-coral','Objection playbook','Battlecards ready for the objections buyers raise most.','cards',`<span class="cap" style="opacity:.95">This month</span><span style="font-size:24px;font-weight:500">12 objections, 5 cards</span><span style="margin-top:auto;display:flex;flex-wrap:wrap;gap:6px">${['"Too expensive" · 5×','Competitor named · 3×','"Not this quarter" · 2×','Discount ask · 2×'].map((x,j)=>`<span style="background:${j?'rgba(255,255,255,.22)':'#fff'};color:${j?'#fff':'var(--ink)'};border-radius:999px;padding:5px 12px;font-size:12px">${x}</span>`).join('')}</span>`,'g-coral')}
+  </div>`;
+}
+
+/* ---------- Render & navigation ---------- */
+const VIEWS={today:vToday,live:vLive,calls:vCalls,people:vPeople,cards:vCards,pipeline:vPipeline};
+function render(){const v=$('#view');v.innerHTML=VIEWS[S.view]();requestAnimationFrame(()=>{placeThumbs();bindInputs()});$('#askbar').classList.toggle('hide',false);$('#askLabel').textContent=S.view==='live'?'Ask about this call':'Ask Dealwise';$('#todayBadge').textContent=Object.keys(DEALS).filter(id=>!S.done[id]).length}
+function go(view,opts={}){
+  Object.assign(S,opts.state||{});
+  if(view===S.view&&!opts.force){render();return}
+  const v=$('#view');
+  const swap=()=>{S.view=view;moveNav();v.classList.remove('out');v.classList.remove('view');void v.offsetWidth;v.classList.add('view');render();window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+view)};
+  if(document.startViewTransition){document.startViewTransition(swap)}else{v.classList.add('out');setTimeout(swap,170)}
+}
+function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
+function bindInputs(){const q=$('#q');if(q)q.addEventListener('input',e=>{$('#tx').innerHTML=txRows(e.target.value)})}
+
+/* ---------- Drawer ---------- */
+function openDrawer(html){$('#drawer').innerHTML=`<button class="x" data-act="close" aria-label="Close">✕</button>`+html;$('#drawer').classList.add('show');$('#scrim').classList.add('show')}
+function closeDrawer(){$('#drawer').classList.remove('show');$('#scrim').classList.remove('show')}
+function askDrawer(){const set=S.view==='live'?ASK.live:ASK.default;openDrawer(`<div style="display:flex;gap:10px;align-items:center"><span class="ask-orb" style="width:30px;height:30px"></span><b style="font-size:18px;font-weight:500">${S.view==='live'?'Ask about this call':'Ask Dealwise'}</b></div><p class="lbl" style="margin:0">Pick a question. Answers come from your calls, emails and chats.</p>${set.map((q,i)=>`<button class="btn b-soft" style="justify-content:flex-start;text-align:left" data-act="q" data-i="${i}">${q[0]}</button>`).join('')}<div id="ans"></div>`)}
+function coldDrawer(){openDrawer(`<b style="font-size:20px;font-weight:500">Cold pile</b><p class="lbl" style="margin:0">Deals that dropped off. They stay out of your active pipeline but keep their reason.</p>${S.cold.length?S.cold.map((c,i)=>`<div class="card rise" style="--i:${i};background:var(--soft2);display:flex;flex-direction:column;gap:6px"><b style="font-weight:500">${c.co}</b><span class="lbl">Dropped off: ${esc(c.why)} · ${c.back}</span><button class="btn b-dark" style="align-self:flex-start;padding:8px 16px" data-act="revive" data-i="${i}">Revive deal</button></div>`).join(''):'<p class="lbl">Nothing in the cold pile.</p>'}`)}
+function promiseDrawer(){const pr=[['p1','Send cost comparison','You → Priya · Kavera · Fri'],['p2','Confirm budget','Priya → you · Kavera · next week'],['p3','Send revised quote','You → Orbit Foods · overdue']];openDrawer(`<b style="font-size:20px;font-weight:500">Promises</b><p class="lbl" style="margin:0">Caught from your calls. Tick them off as they're done.</p>${pr.map(p=>`<button class="row" data-act="promise" data-id="${p[0]}" aria-pressed="${S.promises[p[0]]}"><span style="width:24px;height:24px;border-radius:50%;border:2px solid ${S.promises[p[0]]?'#5DBB7A':'#C9C9D0'};background:${S.promises[p[0]]?'#5DBB7A':'#fff'};display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">${S.promises[p[0]]?'✓':''}</span><span style="flex:1;${S.promises[p[0]]?'text-decoration:line-through;opacity:.6':''}"><span style="display:block;font-weight:500">${p[1]}</span><span class="lbl">${p[2]}</span></span></button>`).join('')}`)}
+function explainDrawer(){const d=DEALS[S.sel];openDrawer(`<b style="font-size:20px;font-weight:500">Why ${d.co}?</b><p class="lbl" style="margin:0">How the deal agent ranked today's moves.</p>${[['Deal health',d.label],['Value',d.value],['Promise',d.due],['Signal',d.why]].map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;background:var(--soft2);border-radius:14px;padding:12px 14px"><span class="lbl">${r[0]}</span><span style="text-align:right">${esc(r[1])}</span></div>`).join('')}<button class="btn b-dark" data-act="close">Got it</button>`)}
+
+/* ---------- Live simulation ---------- */
+let liveTimer=null,momentTimer=0;
+function tick(){
+  if(!S.live.paused){S.live.secs++;const c=$('#clock');if(c)c.textContent='Recording '+fmt(S.live.secs);
+    momentTimer++; if(momentTimer>=9&&S.live.step<MOMENTS.length){momentTimer=0;addMoment()}}
+}
+function addMoment(){S.live.step++;const m=MOMENTS[S.live.step-1];if(m.bc){S.live.tab=m.bc;S.live.used=false}if(S.view==='live'){rerender();const bc=$('#bc');if(bc&&m.bc){bc.classList.add('pulse-in');toast('New battlecard: '+m.title)}}}
+liveTimer=setInterval(tick,1000);
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-nav]'); if(nav){go(nav.dataset.nav);return}
+  const gobtn=e.target.closest('[data-go]'); if(gobtn){const [v,arg]=gobtn.dataset.go.split(':');if(v==='promises'){promiseDrawer();return}if(v==='calls')go('calls',{state:{call:{...S.call,tab:arg}}});else if(v==='today')go('today',{state:{filter:arg}});else go(v);return}
+  const sb=e.target.closest('[data-segval]'); if(sb){const seg=sb.closest('[data-seg]').dataset.seg;const val=sb.dataset.segval;
+    if(seg==='filter'){S.filter=val;rerender()}
+    if(seg==='channel'){S.ch[S.sel]=val;rerender()}
+    if(seg==='calltab'){S.call.tab=val;S.call.playing=null;rerender()}
+    if(seg==='bctab'){S.live.tab=val;rerender()}
+    if(seg==='bcf'){S.bcFilter=val;rerender()}
+    return}
+  const a=e.target.closest('[data-act]'); if(!a)return; const act=a.dataset.act;
+  const pop=document.querySelector('.pop'); if(pop&&act!=='setlabel')pop.remove();
+  switch(act){
+    case 'tipok':S.tipSeen=true;rerender();break;
+    case 'pick':S.sel=a.dataset.id;rerender();setTimeout(()=>$('#composer')&&$('#composer').scrollIntoView({behavior:'smooth',block:'nearest'}),50);break;
+    case 'filter':S.filter=a.dataset.v;rerender();break;
+    case 'cold':coldDrawer();break;
+    case 'revive':{const c=S.cold.splice(+a.dataset.i,1)[0];toast(c.co+' moved back to your pipeline');coldDrawer();rerender();break}
+    case 'tone':S.tone=a.dataset.v;rerender();break;
+    case 'send':{const d=DEALS[S.sel];const ch=S.ch[S.sel]||d.best;S.done[S.sel]=true;toast(ch==='call'?`Calling ${d.who}… logged to CRM`:`Sent to ${d.who} via ${ch==='email'?'email':'WhatsApp'} · logged to CRM`);
+      const nextId=Object.keys(DEALS).find(id=>!S.done[id]);if(nextId)S.sel=nextId;rerender();break}
+    case 'edit':{const box=$('#draftBox');box.contentEditable=true;box.focus();box.style.outline='2px solid var(--ink)';toast('Editing draft. Click Send when ready');break}
+    case 'snoozeDeal':toast(DEALS[S.sel].co+' snoozed until tomorrow');S.done[S.sel]=true;{const n=Object.keys(DEALS).find(id=>!S.done[id]);if(n)S.sel=n}rerender();break;
+    case 'explain':explainDrawer();break;
+    case 'ask':askDrawer();break;
+    case 'q':{const set=S.view==='live'?ASK.live:ASK.default;const q=set[+a.dataset.i];$('#ans').innerHTML=`<div class="gr g-pink rise" style="font-size:15px"><div class="cap" style="opacity:.9;margin-bottom:6px">Answer</div>${esc(q[1])}</div>`;break}
+    case 'mic':{a.classList.toggle('on');toast(a.classList.contains('on')?'Listening for your question…':'Voice off');break}
+    case 'close':closeDrawer();break;
+    case 'profile':openDrawer(`<span class="avatar" style="width:56px;height:56px"></span><b style="font-size:20px;font-weight:500">Ananya Rao</b><span class="lbl">Account Executive · West region</span><div style="display:flex;justify-content:space-between;background:var(--soft2);border-radius:14px;padding:12px 14px"><span class="lbl">Recording consent</span><span>Always ask</span></div><div style="display:flex;justify-content:space-between;background:var(--soft2);border-radius:14px;padding:12px 14px"><span class="lbl">Connected</span><span>Meet · Gmail · WhatsApp</span></div><div style="display:flex;justify-content:space-between;background:var(--soft2);border-radius:14px;padding:12px 14px"><span class="lbl">CRM</span><span>Salesforce</span></div>`);break;
+    case 'pause':S.live.paused=!S.live.paused;toast(S.live.paused?'Capture paused. Nothing is being recorded':'Capture resumed');rerender();break;
+    case 'endcall':toast('Call ended · summary ready');go('calls',{state:{call:{...S.call,tab:'Summary'}}});break;
+    case 'nextmoment':if(!S.live.paused){momentTimer=0;addMoment()}break;
+    case 'moment':if(a.dataset.bc){S.live.tab=a.dataset.bc;rerender();$('#bc')&&$('#bc').classList.add('pulse-in')}else toast('No battlecard needed for this moment');break;
+    case 'use':S.live.used=true;toast('Talk track marked as used');rerender();break;
+    case 'nextline':S.bcLine++;rerender();break;
+    case 'share':toast('Fact card shared in the meeting chat');break;
+    case 'opendoc':toast('Opening "Audit logs" product doc…');break;
+    case 'holdprice':toast('Price held at ₹3,200 · noted on the deal');break;
+    case 'approval':S.approval=true;toast('Approval request sent to your manager');rerender();break;
+    case 'hl':S.call.hl=S.call.hl===a.dataset.v?null:a.dataset.v;if(S.view!=='calls'||S.call.tab!=='Summary'){S.call.tab='Summary'}rerender();break;
+    case 'crm':S.call.crm=true;toast('CRM updated: stage Negotiation, close before March');rerender();break;
+    case 'savesum':S.call.saved=true;toast('Summary saved to the Kavera record');rerender();break;
+    case 'play':{const id=a.dataset.v;S.call.playing=S.call.playing===id?null:id;rerender();break}
+    case 'why':S.open[a.dataset.id]=!S.open[a.dataset.id];rerender();break;
+    case 'relabel':{const r=a.getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.style.left=(r.left+window.scrollX-120)+'px';p.style.top=(r.bottom+window.scrollY+6)+'px';p.innerHTML=`<div class="lbl" style="padding:6px 12px">Change label (your call wins)</div>`+['Hot','Warm','Cold','At risk'].map(l=>`<button data-act="setlabel" data-id="${a.dataset.id}" data-v="${l}">${chip(l)}</button>`).join('');document.body.appendChild(p);break}
+    case 'setlabel':{S.labels[a.dataset.id]=a.dataset.v;document.querySelector('.pop')&&document.querySelector('.pop').remove();toast('Label changed to '+a.dataset.v+' · the model will learn from this');rerender();break}
+    case 'snooze':S.snoozed[a.dataset.id]=!S.snoozed[a.dataset.id];toast(S.snoozed[a.dataset.id]?'Snoozed for 7 days':'Snooze removed');rerender();break;
+    case 'draftfor':go('today',{state:{sel:'kavera',filter:'All',ch:{...S.ch,kavera:a.dataset.ch}}});break;
+    case 'promise':S.promises[a.dataset.id]=!S.promises[a.dataset.id];promiseDrawer();if(S.view==='pipeline')rerender();toast(S.promises[a.dataset.id]?'Promise done':'Promise reopened');break;
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();const p=document.querySelector('.pop');if(p)p.remove()}});
+window.addEventListener('resize',()=>{placeThumbs();moveNav()});
+
+/* ---------- Start ---------- */
+const start=(location.hash||'').slice(1);if(VIEWS[start])S.view=start;
+render();requestAnimationFrame(()=>{moveNav();placeThumbs()});
+</script>
+</body>
+</html>
