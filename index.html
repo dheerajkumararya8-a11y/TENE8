@@ -126,6 +126,33 @@ h1 .g{color:var(--faint)}
 .iconbtn.on{background:var(--pink)}
 .ask-orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#F59AC4,#8B7FE0)}
 
+/* Meeting */
+.meet-wrap{background:#1E1F24;border-radius:28px;padding:18px;color:#ECECF1;display:flex;flex-direction:column;gap:14px}
+.mt-body{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;flex:1;min-height:0}
+.mt-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.mt-tile{position:relative;background:#2E2F36;border-radius:18px;display:flex;align-items:center;justify-content:center;min-height:190px;transition:box-shadow .3s}
+.mt-tile.talk{box-shadow:0 0 0 3px #A79CF0}
+.mt-av{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff}
+.mt-tile.talk .mt-av{animation:talk 1s infinite}
+@keyframes talk{50%{box-shadow:0 0 0 12px rgba(167,156,240,.22)}}
+.mt-tag{position:absolute;left:12px;bottom:10px;background:rgba(0,0,0,.55);border-radius:8px;padding:3px 10px;font-size:13px}
+.mt-tile .chip{position:absolute;right:10px;top:10px}
+.mt-cap{background:#111114;border-radius:12px;padding:12px 16px;font-size:16px;min-height:48px;margin:0}
+.mt-cap b{color:#C9C2F7;font-weight:600}
+.mt-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mt-btn{width:48px;height:48px;border-radius:50%;border:0;background:#3C3E45;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.mt-btn:hover{background:#4A4C54}.mt-btn.off{background:#E8574B}.mt-btn.on{background:#6A5CCF}
+.mt-end{width:76px;border-radius:24px;background:#D9473F}.mt-end:hover{background:#C23A33}
+.mt-panel{background:#fff;color:var(--ink);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:calc(100vh - 200px)}
+.mt-panel>*{flex-shrink:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;opacity:0;animation:rise .4s var(--ease) forwards}
+.dots3 i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pink);margin-right:3px;animation:blink 1s infinite}
+.dots3 i:nth-child(2){animation-delay:.2s}.dots3 i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+.mini{width:100%;border-collapse:collapse;font-size:13px}.mini td,.mini th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}.mini th{border-top:0;color:var(--muted);font-weight:500}
+.tickbox{width:22px;height:22px;border-radius:7px;border:2px solid #C9C9D0;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:13px}
+.tickbox.on{background:var(--ink);border-color:var(--ink)}
+
 /* Misc */
 .pulse-in{animation:flash 1s var(--ease)}
 @keyframes flash{0%{box-shadow:0 0 0 0 rgba(239,107,91,.7)}100%{box-shadow:0 0 0 18px rgba(239,107,91,0)}}
@@ -154,6 +181,7 @@ h1 .g{color:var(--faint)}
       <button class="nav" data-nav="calls"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14v-4M9 18V6M14 15V9M19 13v-2"/></svg>Calls</button>
       <span class="sec">DEAL AGENT</span>
       <button class="nav" data-nav="live"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Live assist <span class="live-dot" aria-label="Call in progress"></span></button>
+      <button class="nav" data-nav="meet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Meeting</button>
       <button class="nav" data-nav="people"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.3 4.6 4"/></svg>Stakeholders</button>
       <button class="nav" data-nav="cards"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>Battlecards</button>
     </div>
@@ -278,6 +306,11 @@ function vToday(){
       </section>
     </div>
     <div class="grid">
+      <section class="card rise" style="--i:0;display:flex;align-items:center;gap:14px;padding:16px 18px">
+        <span class="orb o-pink"></span>
+        <span style="flex:1;min-width:0"><span class="lbl">Up next · 12:30 · Google Meet</span><span style="display:block;font-weight:500">Kavera Logistics · pilot pricing</span></span>
+        <button class="btn b-dark" data-nav="meet">Join meeting</button>
+      </section>
       <section class="gr g-pink rise" style="--i:1">
         <div style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:50%;background:#fff"></span></span><span style="font-weight:500">Deal agent</span></div>
         <p style="margin:12px 0 14px;font-size:20px;line-height:1.3;font-weight:500">${esc(d.co.split(' ')[0])} first. <span style="opacity:.82">${esc(d.why)}</span></p>
@@ -467,13 +500,91 @@ function vPipeline(){
 }
 
 /* ---------- Render & navigation ---------- */
-const VIEWS={today:vToday,live:vLive,calls:vCalls,people:vPeople,cards:vCards,pipeline:vPipeline};
-function render(){const v=$('#view');v.innerHTML=VIEWS[S.view]();requestAnimationFrame(()=>{placeThumbs();bindInputs()});$('#askbar').classList.toggle('hide',false);$('#askLabel').textContent=S.view==='live'?'Ask about this call':'Ask Dealwise';$('#todayBadge').textContent=Object.keys(DEALS).filter(id=>!S.done[id]).length}
+/* ---------- Meeting (simulated Google Meet) ---------- */
+const MEET_LINK='meet.google.com/kav-pilt-220';
+const MPEOPLE=[{id:'you',name:'You',init:'AR',av:'linear-gradient(135deg,#8F7FE0,#C9659E)'},{id:'priya',name:'Priya Nair · CFO',init:'PN',av:'linear-gradient(135deg,#E8634F,#B83A55)'},{id:'rahul',name:'Rahul Mehta · IT Head',init:'RM',av:'linear-gradient(135deg,#4FAE6C,#2D7A4A)'},{id:'vikram',name:'Vikram Kapoor · Ops',init:'VK',av:'linear-gradient(135deg,#8E8280,#5E5453)'}];
+const MNAME={priya:'Priya Nair',rahul:'Rahul Mehta',vikram:'Vikram Kapoor',you:'You'};
+const SCRIPT=[
+ {who:'priya',text:'Brightline gives us the same product at ₹1,800 a user. Why should we pay ₹3,200?',kind:'Price objection',card:'compare',title:'Competitive analysis · at 220 users',checks:['Brightline price page, Nov 2026','Nexo CRM price page, Nov 2026','Your price book for 220 users'],say:'Fair point. At 220 users, Brightline is really ₹2,900, plus ₹400 for audit logs. We are ₹3,200 with logs included.'},
+ {who:'rahul',text:'Are audit logs really included on every plan?',kind:'Product question',card:'facts',title:'Product fact · audit logs',checks:['Product docs: audit logs','Plan comparison sheet'],say:'Yes, on every plan. Twelve months of history, exportable for compliance, and no add-on.'},
+ {who:'priya',text:'Brightline also gives role-based access. So what is really different?',kind:'Competitor named',card:'talk',title:'Talk track · same features',checks:['Battlecard: Brightline','Win and loss notes, last quarter'],say:'Both have role access. The real difference is the user cap: Brightline’s base plan stops at 150 users, and you need 220.'},
+ {who:'priya',text:'Can you match ₹2,900?',kind:'Price match ask',card:'price',title:'Price suggestion · hold',checks:['Your price book','Deal history: Kavera'],say:'₹3,200 is our best for 220 users, because audit logs are included. Matching ₹2,900 would mean removing them.'},
+ {who:'priya',text:'What discount can you give if we sign this month?',kind:'Discount ask',card:'discount',title:'Discount suggestion · trade, don’t give',checks:['Your discount limit: 8%','Approval rules'],say:'If you sign before 31 January, or commit to two years, I can offer up to 6%.'},
+ {who:'priya',text:'Okay. Send me that comparison, and I will take it to finance.',kind:'Buying signal',card:null}
+];
+const KEYS=[[/discount|% off|percent|sign this month/i,4],[/match|2,?900|lower your price|reduce/i,3],[/audit|log|included|feature/i,1],[/role|access|same features|different/i,2],[/cheap|price|lower|competitor|brightline|nexo|₹|cost|expensive/i,0]];
+const freshMeet=()=>({phase:'lobby',step:-1,stage:'idle',consent:false,sound:true,mic:true,cam:false,cc:true,secs:0,talker:null,capHTML:'',labels:{priya:'At risk',rahul:'Hot',vikram:'Cold'},ask:null});
+S.meet=freshMeet();
+const MT=[];let typer=null;
+function later(fn,ms){MT.push(setTimeout(fn,ms))}
+function clearMeet(){MT.forEach(clearTimeout);MT.length=0;clearInterval(typer);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+let voices=[];function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+try{loadVoices();speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
+function speak(text,who){if(!S.meet.sound)return;try{const u=new SpeechSynthesisUtterance(text.replace(/₹/g,'rupees '));const fem=voices.filter(v=>/en-IN|en-GB|en-US/.test(v.lang));const v=fem.find(v=>v.lang==='en-IN')||fem[0];if(v)u.voice=v;u.rate=1;u.pitch=who==='rahul'?0.8:who==='you'?1:1.15;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function typeCaption(prefix,text,done){const M=S.meet;let k=0;clearInterval(typer);typer=setInterval(()=>{k+=2;M.capHTML=prefix+esc(text.slice(0,k));const el=$('#mtCap');if(el)el.innerHTML=M.capHTML;if(k>=text.length){clearInterval(typer);done&&done()}},40)}
+function meetStep(i){const M=S.meet;if(i>=SCRIPT.length)return;const s=SCRIPT[i];M.step=i;M.stage='speaking';M.talker=s.who;M.capHTML='';rerender();speak(s.text,s.who);
+ typeCaption(`<b>${MNAME[s.who]}:</b> `,s.text,()=>later(()=>{
+  if(!s.card){M.stage='done';M.talker=null;M.labels.priya='Warm';rerender();toast('Buying signal: Priya moved to Warm');return}
+  M.stage='checking';M.talker=null;rerender();
+  later(()=>{M.stage='card';rerender();const c=$('#mtCard');if(c)c.classList.add('pulse-in')},s.checks.length*450+700)},500))}
+function sayThis(){const M=S.meet;const i=M.step;const s=SCRIPT[i];if(M.stage!=='card')return;if(!M.mic){toast('Your mic is off. Turn it on to answer');return}
+ M.stage='replied';M.talker='you';rerender();speak(s.say,'you');
+ typeCaption('<b>You:</b> ',s.say,()=>later(()=>{M.talker=null;if(i===2){M.labels.priya='Warm ↑';toast('Priya is warming up')}rerender();later(()=>meetStep(i+1),900)},1400))}
+function cardDetail(c){
+ if(c==='compare')return `<table class="mini"><tr><th></th><th>Us</th><th>Brightline</th><th>Nexo</th></tr><tr><td>Per user</td><td>₹3,200</td><td>₹2,900</td><td>₹2,400</td></tr><tr><td>Audit logs</td><td style="color:#2F7A3E;font-weight:600">Included</td><td>+₹400</td><td style="color:#B4402F">None</td></tr><tr><td>User cap</td><td style="color:#2F7A3E;font-weight:600">None</td><td>150</td><td>100</td></tr><tr><td><b>Real total</b></td><td><b>₹3,200</b></td><td><b>₹3,300</b></td><td style="color:#B4402F">No logs</td></tr></table><div style="background:#FDECE9;color:#8F2F22;border-radius:10px;padding:8px 10px;font-size:12.5px"><b>Where they win:</b> lower base price. Don’t deny it.</div>`;
+ if(c==='facts')return ['Included on every plan, no add-on','12-month history, exportable for compliance','Role-based access for IT and finance'].map(f=>`<div class="fact" style="font-size:13.5px"><i style="background:var(--violet)"></i>${f}</div>`).join('');
+ if(c==='talk')return `<div style="background:var(--soft2);border-radius:12px;padding:10px 12px;font-size:13.5px"><span class="cap lbl">Then ask</span><br>“How many users do you expect by next year?”</div>`;
+ if(c==='price')return `<div style="font-size:32px;letter-spacing:-.03em;line-height:1">₹3,200 <span style="font-size:13px;color:var(--muted)">/ user / month</span></div><div style="display:flex;gap:3px">${Array.from({length:24},(_,i)=>`<span style="flex:1;height:8px;border-radius:4px;background:${i<15?'#5DBB7A':'#E4E4EA'}"></span>`).join('')}</div><div style="display:flex;justify-content:space-between" class="lbl"><span>Floor ₹2,950</span><span>List ₹3,400</span></div><p style="margin:0;font-size:13px;color:var(--ink2)">Strong position: Rahul is a champion and the deadline is theirs.</p>`;
+ if(c==='discount')return `<div style="font-size:32px;letter-spacing:-.03em;line-height:1">Up to 6% <span style="font-size:13px;color:var(--muted)">your limit 8%</span></div><div style="background:var(--soft2);border-radius:12px;padding:10px 12px;font-size:13.5px"><span class="cap lbl">Only if they</span><br>sign before 31 Jan, or commit to 2 years</div><button class="btn ${S.approval?'b-soft':'b-soft'}" style="padding:7px 14px;font-size:13px;align-self:flex-start" data-act="approval" ${S.approval?'disabled':''}>${S.approval?'Approval requested ✓':'Request approval for more'}</button>`;
+ return '';
+}
+function sayBox(text){return `<div style="background:#FBE3EF;border-radius:14px;padding:12px 14px"><div class="cap lbl">Say this</div><div style="font-size:15px;line-height:1.4">“${esc(text)}”</div></div>`}
+function meetPanel(){const M=S.meet;const s=SCRIPT[M.step];
+ let h=`<div style="display:flex;align-items:center;gap:10px"><span class="orb o-pink" style="width:28px;height:28px"></span><b style="font-weight:600;flex:1">Dealwise · Live assist</b><span class="chip c-cold">${M.step<0?'Ready':'Question '+Math.min(M.step+1,5)+' of 5'}</span></div>`;
+ if(M.step<0)h+=`<p class="lbl" style="margin:0">Listening. Battlecards appear here when a buyer raises an objection.</p><div class="dots3"><i></i><i></i><i></i></div>`;
+ else if(M.stage==='done')h+=`<div class="gr g-green rise" style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px">Buying signal</span><span style="font-size:19px;font-weight:500;line-height:1.3">Priya asked for the comparison. She moved from At risk to Warm.</span></div><div class="fact" style="font-size:13.5px"><i style="background:var(--violet)"></i>Promise caught: send the cost comparison by Friday</div><div class="fact" style="font-size:13.5px"><i style="background:var(--violet)"></i>CRM suggestion: stage Proposal → Negotiation</div><div style="display:flex;gap:8px"><button class="btn b-dark" style="flex:1" data-act="endmeet">End call and review</button><button class="btn b-soft" data-act="draftfor" data-ch="email">Draft email</button></div>`;
+ else{
+  h+=`<div style="display:flex;flex-direction:column;gap:6px"><span class="chip ${M.stage==='speaking'?'c-cold':'c-risk'}" style="align-self:flex-start">${M.stage==='speaking'?'Listening…':'Heard: '+s.kind}</span><span style="font-size:14px;color:var(--ink2)">“${esc(s.text)}” · ${MNAME[s.who]}</span></div>`;
+  if(M.stage==='checking')h+=`<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl">Cross-checking</span>${s.checks.map((c,i)=>`<div class="chk" style="animation-delay:${i*450}ms"><span style="color:#2F7A3E">✓</span>${esc(c)}</div>`).join('')}<div class="chk" style="animation-delay:${s.checks.length*450}ms"><span class="dots3"><i></i><i></i><i></i></span>Building your answer</div></div>`;
+  if(M.stage==='card'||M.stage==='replied')h+=`<div id="mtCard" style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:600;font-size:14px">${s.title}</b><span class="lbl">${s.checks.length} sources ✓</span></div>${sayBox(s.say)}${cardDetail(s.card)}${M.stage==='card'?`<div style="display:flex;gap:8px"><button class="btn b-dark" style="flex:1" data-act="saythis">Say this</button><button class="btn b-soft" data-act="skipq">Skip</button></div>`:`<p class="lbl" style="margin:0">Said ✓ Waiting for the next question…</p>`}</div>`;
+ }
+ if(M.ask){const a=M.ask;h+=`<div class="rise" style="background:var(--soft2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"><span class="lbl">You asked: “${esc(a.q)}”</span>${a.i>=0?sayBox(SCRIPT[a.i].say)+cardDetail(SCRIPT[a.i].card):'<span style="font-size:14px">I couldn’t match that. Try: competitor price, price match, discount or audit logs.</span>'}</div>`}
+ h+=`<div style="margin-top:auto;display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--line)"><input id="mtAsk" placeholder="Ask: competitor is cheaper, what do I say?" style="flex:1;min-width:0;border:0;background:var(--soft2);border-radius:999px;padding:10px 14px;font:inherit;font-size:13.5px" aria-label="Ask Dealwise during the call"><button class="btn b-dark" style="padding:9px 14px" data-act="meetask">Ask</button></div>`;
+ return h}
+const ICON={mic:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',cam:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',cc:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h4M13 12h4M7 15h10"/></svg>',sound:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>',end:'<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="10" width="18" height="5" rx="2.5"/></svg>'};
+function vMeet(){const M=S.meet;
+ if(M.phase==='lobby')return `<div class="hd"><div><h1><span class="g">Ready to join?</span> Kavera pilot pricing</h1><div class="lbl" style="margin-top:4px">Google Meet · ${MEET_LINK} · 3 people are waiting</div></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch">
+   <div class="meet-wrap rise" style="min-height:440px;align-items:center;justify-content:center;position:relative">
+    <div class="mt-av" style="width:120px;height:120px;font-size:40px;background:${MPEOPLE[0].av}">AR</div>
+    <span style="font-size:14px;color:#C9C9D2">${M.cam?'Camera on':'Your camera is off'}</span>
+    <div style="position:absolute;bottom:18px;display:flex;gap:10px"><button class="mt-btn ${M.mic?'':'off'}" data-act="mtmic" aria-label="Microphone">${ICON.mic}</button><button class="mt-btn ${M.cam?'':'off'}" data-act="mtcam" aria-label="Camera">${ICON.cam}</button></div>
+   </div>
+   <section class="card rise" style="--i:1;display:flex;flex-direction:column;gap:14px">
+    <div><span class="lbl">Meeting link</span><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><code style="flex:1;background:var(--soft2);border-radius:12px;padding:10px 12px;font-size:14px">${MEET_LINK}</code><button class="btn b-soft" style="padding:9px 14px" data-act="copymeet">Copy</button></div></div>
+    <div>${[['priya','Priya Nair','CFO · decision-maker','o-coral'],['rahul','Rahul Mehta','IT Head · champion','o-green'],['vikram','Vikram Kapoor','Ops Manager','o-grey']].map(p=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 0"><span class="orb ${p[3]}" style="width:30px;height:30px"></span><span style="flex:1"><span style="display:block;font-weight:500;font-size:14px">${p[1]}</span><span class="lbl">${p[2]}</span></span>${chip(M.labels[p[0]])}</div>`).join('')}</div>
+    <button class="row" style="align-items:flex-start" data-act="consent"><span class="tickbox ${M.consent?'on':''}">${M.consent?'✓':''}</span><span style="font-size:14px">Everyone has agreed to recording. Dealwise will transcribe the call and suggest battlecards.</span></button>
+    <button class="row" style="align-items:flex-start" data-act="mtsound"><span class="tickbox ${M.sound?'on':''}">${M.sound?'✓':''}</span><span style="font-size:14px">Play the buyers’ voices. Turn your volume up.</span></button>
+    <button class="btn b-dark" data-act="joinmeet" ${M.consent?'':'disabled'}>${M.consent?'Join now':'Tick consent to join'}</button>
+    <p class="lbl" style="margin:0">Simulated call with sample data. The buyers ask 5 questions, and Dealwise answers each with a battlecard.</p>
+   </section></div>`;
+ return `<div class="meet-wrap" style="min-height:calc(100vh - 56px)">
+  <div class="mt-body"><div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+   <div class="mt-tiles">${MPEOPLE.map(p=>`<div class="mt-tile ${M.talker===p.id?'talk':''}"><div class="mt-av" style="background:${p.av}">${p.init}</div><span class="mt-tag">${p.name}${p.id==='you'&&!M.mic?' · muted':''}</span>${p.id!=='you'?`<span class="chip ${CHIP[M.labels[p.id].replace(' ↑','')]}">${M.labels[p.id]}</span>`:''}</div>`).join('')}</div>
+   ${M.cc?`<p class="mt-cap" id="mtCap">${M.capHTML||'<span style="opacity:.55">Captions appear here</span>'}</p>`:''}
+  </div><aside class="mt-panel" aria-label="Dealwise live assist">${meetPanel()}</aside></div>
+  <div class="mt-bar"><span style="font-size:14px;color:#C9C9D2;width:260px"><span id="mtClock">${fmt(M.secs)}</span> · Kavera pilot pricing</span>
+   <div style="display:flex;gap:10px"><button class="mt-btn ${M.mic?'':'off'}" data-act="mtmic" aria-label="Microphone">${ICON.mic}</button><button class="mt-btn ${M.cam?'':'off'}" data-act="mtcam" aria-label="Camera">${ICON.cam}</button><button class="mt-btn ${M.cc?'on':''}" data-act="mtcc" aria-label="Captions">${ICON.cc}</button><button class="mt-btn ${M.sound?'on':'off'}" data-act="mtsound" aria-label="Buyer voices">${ICON.sound}</button><button class="mt-btn mt-end" data-act="endmeet" aria-label="Leave call">${ICON.end}</button></div>
+   <span style="font-size:14px;color:#C9C9D2;width:260px;text-align:right"><span class="dot" style="display:inline-block;width:8px;height:8px;background:#EF6B5B;margin-right:6px;animation:pulse 1.6s infinite"></span>Dealwise is listening</span></div>
+ </div>`}
+const VIEWS={meet:vMeet,today:vToday,live:vLive,calls:vCalls,people:vPeople,cards:vCards,pipeline:vPipeline};
+function render(){const v=$('#view');const ai=$('#mtAsk');const keep=ai?ai.value:'';const foc=ai&&document.activeElement===ai;v.innerHTML=VIEWS[S.view]();const ni=$('#mtAsk');if(ni&&keep){ni.value=keep}if(ni&&foc)ni.focus();requestAnimationFrame(()=>{placeThumbs();bindInputs()});$('#askbar').classList.toggle('hide',S.view==='meet');$('#askLabel').textContent=S.view==='live'?'Ask about this call':'Ask Dealwise';$('#todayBadge').textContent=Object.keys(DEALS).filter(id=>!S.done[id]).length}
 function go(view,opts={}){
+  if(S.view==='meet'&&view!=='meet'){clearMeet();if(S.meet.phase==='call')toast('You left the meeting');S.meet=freshMeet()}
   Object.assign(S,opts.state||{});
   if(view===S.view&&!opts.force){render();return}
   const v=$('#view');
-  const swap=()=>{S.view=view;moveNav();v.classList.remove('out');v.classList.remove('view');void v.offsetWidth;v.classList.add('view');render();window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+view)};
+  const swap=()=>{S.view=view;moveNav();v.classList.remove('out');v.classList.remove('view');void v.offsetWidth;v.classList.add('view');render();window.scrollTo({top:0,behavior:'smooth'});try{history.replaceState(null,'','#'+view)}catch(e){}};
   if(document.startViewTransition){document.startViewTransition(swap)}else{v.classList.add('out');setTimeout(swap,170)}
 }
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -490,6 +601,7 @@ function explainDrawer(){const d=DEALS[S.sel];openDrawer(`<b style="font-size:20
 /* ---------- Live simulation ---------- */
 let liveTimer=null,momentTimer=0;
 function tick(){
+  if(S.view==='meet'&&S.meet.phase==='call'){S.meet.secs++;const mc=$('#mtClock');if(mc)mc.textContent=fmt(S.meet.secs)}
   if(!S.live.paused){S.live.secs++;const c=$('#clock');if(c)c.textContent='Recording '+fmt(S.live.secs);
     momentTimer++; if(momentTimer>=9&&S.live.step<MOMENTS.length){momentTimer=0;addMoment()}}
 }
@@ -510,6 +622,17 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]'); if(!a)return; const act=a.dataset.act;
   const pop=document.querySelector('.pop'); if(pop&&act!=='setlabel')pop.remove();
   switch(act){
+    case 'consent':S.meet.consent=!S.meet.consent;rerender();break;
+    case 'copymeet':try{navigator.clipboard.writeText('https://'+MEET_LINK).then(()=>toast('Meeting link copied'),()=>toast(MEET_LINK))}catch(e){toast(MEET_LINK)}break;
+    case 'joinmeet':{if(!S.meet.consent)break;try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}S.meet.phase='call';S.meet.secs=0;rerender();toast('Joined · recording with consent');later(()=>meetStep(0),1600);break}
+    case 'mtmic':S.meet.mic=!S.meet.mic;rerender();break;
+    case 'mtcam':S.meet.cam=!S.meet.cam;rerender();break;
+    case 'mtcc':S.meet.cc=!S.meet.cc;rerender();break;
+    case 'mtsound':S.meet.sound=!S.meet.sound;if(!S.meet.sound){try{speechSynthesis.cancel()}catch(e){}}rerender();toast(S.meet.sound?'Buyer voices on':'Buyer voices off');break;
+    case 'saythis':sayThis();break;
+    case 'skipq':{const i=S.meet.step;clearMeet();meetStep(i+1);break}
+    case 'meetask':{const inp=$('#mtAsk');const q=(inp&&inp.value||'').trim();if(!q){toast('Type what the buyer said');break}const k=KEYS.find(([re])=>re.test(q));S.meet.ask={q,i:k?k[1]:-1};if(inp)inp.value='';rerender();break}
+    case 'endmeet':{clearMeet();S.meet=freshMeet();toast('Call ended · summary ready');go('calls',{state:{call:{...S.call,tab:'Summary'}}});break}
     case 'tipok':S.tipSeen=true;rerender();break;
     case 'pick':S.sel=a.dataset.id;rerender();setTimeout(()=>$('#composer')&&$('#composer').scrollIntoView({behavior:'smooth',block:'nearest'}),50);break;
     case 'filter':S.filter=a.dataset.v;rerender();break;
@@ -548,7 +671,7 @@ document.addEventListener('click',e=>{
     case 'promise':S.promises[a.dataset.id]=!S.promises[a.dataset.id];promiseDrawer();if(S.view==='pipeline')rerender();toast(S.promises[a.dataset.id]?'Promise done':'Promise reopened');break;
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();const p=document.querySelector('.pop');if(p)p.remove()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='mtAsk'){e.preventDefault();const b=document.querySelector('[data-act=meetask]');if(b)b.click();return}if(e.key==='Escape'){closeDrawer();const p=document.querySelector('.pop');if(p)p.remove()}});
 window.addEventListener('resize',()=>{placeThumbs();moveNav()});
 
 /* ---------- Start ---------- */
